@@ -1,0 +1,151 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Profile {
+  id          String       @id @default(cuid())
+  name        String
+  role        String
+  headline    String
+  intro       String
+  location    String
+  email       String
+  avatarUrl   String?
+  resumeUrl   String?
+  available   Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  socialLinks SocialLink[]
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  label     String
+  href      String
+  icon      String
+  order     Int      @default(0)
+  profileId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Technology {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  slug        String           @unique
+  color       String?
+  createdAt   DateTime         @default(now())
+  experiences WorkExperience[]
+  projects    Project[]
+}
+
+model WorkExperience {
+  id             String          @id @default(cuid())
+  role           String
+  company        String
+  slug           String          @unique
+  employmentType String          @default("Full-time")
+  location       String
+  isRemote       Boolean         @default(true)
+  startDate      DateTime
+  endDate        DateTime?
+  isCurrent      Boolean         @default(false)
+  summary        String
+  description    String?
+  logoUrl        String?
+  coverImageUrl  String?
+  websiteUrl     String?
+  order          Int             @default(0)
+  published      Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  highlights     WorkHighlight[]
+  technologies   Technology[]
+}
+
+model WorkHighlight {
+  id           String         @id @default(cuid())
+  content      String
+  order        Int            @default(0)
+  experienceId String
+  experience   WorkExperience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id            String       @id @default(cuid())
+  title         String
+  slug          String       @unique
+  summary       String
+  description   String?
+  imageUrl      String?
+  liveUrl       String?
+  repositoryUrl String?
+  status        String       @default("Live")
+  featured      Boolean      @default(false)
+  order         Int          @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  technologies  Technology[]
+}
+
+model Post {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  excerpt        String
+  content        String
+  coverImageUrl  String?
+  status         String    @default("DRAFT")
+  featured       Boolean   @default(false)
+  readingMinutes Int       @default(3)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  tags           Tag[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  posts     Post[]
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  title     String
+  alt       String
+  url       String
+  provider  String   @default("remote")
+  mimeType  String?
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id          String    @id @default(cuid())
+  name        String
+  email       String
+  subject     String
+  message     String
+  status      String    @default("NEW")
+  turnstileId String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime  @default(now())
+  readAt      DateTime?
+}
